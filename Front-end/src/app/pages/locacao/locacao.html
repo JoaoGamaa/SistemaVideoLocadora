@@ -1,0 +1,116 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Operações</p>
+    <h1>Locação</h1>
+    <p class="subtitle">Registre a retirada de um item por um cliente. Prazo padrão de 3 dias.</p>
+  </div>
+</header>
+
+<div class="crud-grid">
+  <section class="card">
+    <div class="card-header">
+      <h2>Nova locação</h2>
+      <p>Somente clientes ativos e itens disponíveis aparecem na lista.</p>
+    </div>
+
+    <form class="form-body" #locacaoForm="ngForm" (ngSubmit)="locar(locacaoForm)" novalidate>
+      @if (mensagem) {
+        <div class="feedback success" role="status">{{ mensagem }}</div>
+      }
+      @if (erro) {
+        <div class="feedback error" role="alert">{{ erro }}</div>
+      }
+
+      <div class="field">
+        <label for="cliente-locacao">Cliente *</label>
+        <select id="cliente-locacao" name="clienteId" [(ngModel)]="clienteId" required>
+          <option [ngValue]="null">Selecione um cliente</option>
+          @for (cliente of clientesAtivos; track cliente.id) {
+            <option [ngValue]="cliente.id">
+              {{ cliente.nome }}{{ cliente.titular ? ' (dependente de ' + cliente.titular.nome + ')' : '' }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="item-locacao">Item *</label>
+        <select id="item-locacao" name="itemId" [(ngModel)]="itemId" required>
+          <option [ngValue]="null">Selecione um item</option>
+          @for (item of itensDisponiveis; track item.id) {
+            <option [ngValue]="item.id">
+              {{ item.numeroSerie }} — {{ item.titulo.nome }} ({{ item.titulo.classe.valorDiaria | currency: 'BRL' }}/dia)
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="processando || carregando">
+          {{ processando ? 'Registrando...' : 'Registrar locação' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header list-toolbar">
+      <div>
+        <h2>Locações recentes</h2>
+        <span class="count-badge">{{ locacoes().length }} registro(s)</span>
+      </div>
+      <div class="list-toolbar-actions">
+        <button class="btn btn-secondary reload-button" type="button" [disabled]="carregando || processando"
+          (click)="recarregar()">
+          {{ carregando ? 'Carregando...' : 'Recarregar' }}
+        </button>
+      </div>
+    </div>
+
+    @if (carregando) {
+      <div class="empty-state" role="status">
+        <strong>Carregando locações...</strong>
+        <p>Aguarde enquanto consultamos a API.</p>
+      </div>
+    } @else if (locacoesRecentes.length > 0) {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Item</th>
+              <th>Devolver até</th>
+              <th>Valor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (locacao of locacoesRecentes; track locacao.id) {
+              <tr>
+                <td class="id-cell">#{{ locacao.id }}</td>
+                <td>{{ locacao.cliente.nome }}</td>
+                <td>
+                  <strong class="cell-primary">{{ locacao.item.titulo.nome }}</strong>
+                  <span class="cell-secondary">{{ locacao.item.numeroSerie }}</span>
+                </td>
+                <td>{{ locacao.dataDevolucaoPrevista | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                <td>{{ locacao.valorLocacao | currency: 'BRL' }}</td>
+                <td>
+                  <span class="status-badge" [class.available]="locacao.dataDevolucao">
+                    {{ locacao.dataDevolucao ? 'Devolvida' : 'Em aberto' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>Nenhuma locação registrada</strong>
+        <p>Use o formulário para registrar a primeira locação.</p>
+      </div>
+    }
+  </section>
+</div>

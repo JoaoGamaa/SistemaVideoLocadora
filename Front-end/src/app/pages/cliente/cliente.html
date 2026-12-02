@@ -1,0 +1,148 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Cadastro</p>
+    <h1>Clientes</h1>
+    <p class="subtitle">Gerencie titulares e seus dependentes.</p>
+  </div>
+</header>
+
+<div class="crud-grid">
+  <section class="card">
+    <div class="card-header">
+      <h2>{{ editandoId === null ? 'Novo cliente' : 'Editar cliente' }}</h2>
+      <p>Dependentes ficam vinculados a um titular.</p>
+    </div>
+
+    <form class="form-body" #clienteForm="ngForm" (ngSubmit)="salvar(clienteForm)" novalidate>
+      @if (mensagem) {
+        <div class="feedback success" role="status">{{ mensagem }}</div>
+      }
+      @if (erro) {
+        <div class="feedback error" role="alert">{{ erro }}</div>
+      }
+
+      <div class="field">
+        <label for="nome-cliente">Nome *</label>
+        <input id="nome-cliente" name="nome" type="text" maxlength="120" placeholder="Ex.: Maria da Silva"
+          [(ngModel)]="nome" required autocomplete="off" />
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="telefone-cliente">Telefone</label>
+          <input id="telefone-cliente" name="telefone" type="text" maxlength="20" placeholder="(11) 99999-0000"
+            [(ngModel)]="telefone" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="tipo-cliente">Tipo *</label>
+          <select id="tipo-cliente" name="tipo" [(ngModel)]="tipo" required>
+            <option value="TITULAR">Titular</option>
+            <option value="DEPENDENTE">Dependente</option>
+          </select>
+        </div>
+      </div>
+
+      @if (tipo === 'DEPENDENTE') {
+        <div class="field">
+          <label for="titular-cliente">Titular *</label>
+          <select id="titular-cliente" name="titularId" [(ngModel)]="titularId">
+            <option [ngValue]="null">Selecione o titular</option>
+            @for (titular of titulares; track titular.id) {
+              <option [ngValue]="titular.id">{{ titular.nome }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <div class="checkbox-field">
+        <input id="cliente-ativo" name="ativo" type="checkbox" [(ngModel)]="ativo" />
+        <label for="cliente-ativo">Cliente ativo (pode alugar)</label>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="processando || carregando">
+          {{ processando ? 'Salvando...' : editandoId === null ? 'Cadastrar' : 'Salvar alterações' }}
+        </button>
+        @if (editandoId !== null) {
+          <button class="btn btn-secondary" type="button" [disabled]="processando" (click)="cancelar(clienteForm)">
+            Cancelar
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header list-toolbar">
+      <div>
+        <h2>Clientes cadastrados</h2>
+        <span class="count-badge">{{ clientes().length }} registro(s)</span>
+      </div>
+      <div class="list-toolbar-actions">
+        <input class="search-input" type="search" aria-label="Buscar cliente" placeholder="Buscar cliente..."
+          [(ngModel)]="busca" />
+        <button class="btn btn-secondary reload-button" type="button" [disabled]="carregando || processando"
+          (click)="recarregar()">
+          {{ carregando ? 'Carregando...' : 'Recarregar' }}
+        </button>
+      </div>
+    </div>
+
+    @if (carregando) {
+      <div class="empty-state" role="status">
+        <strong>Carregando clientes...</strong>
+        <p>Aguarde enquanto consultamos a API.</p>
+      </div>
+    } @else if (clientesFiltrados.length > 0) {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Tipo</th>
+              <th>Status</th>
+              <th class="actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cliente of clientesFiltrados; track cliente.id) {
+              <tr>
+                <td class="id-cell">#{{ cliente.id }}</td>
+                <td>
+                  <strong class="cell-primary">{{ cliente.nome }}</strong>
+                  <span class="cell-secondary">{{ cliente.telefone || 'Sem telefone' }}</span>
+                </td>
+                <td>
+                  {{ cliente.tipo === 'TITULAR' ? 'Titular' : 'Dependente' }}
+                  @if (cliente.titular) {
+                    <span class="cell-secondary">de {{ cliente.titular.nome }}</span>
+                  }
+                </td>
+                <td>
+                  <span class="status-badge" [class.available]="cliente.ativo">
+                    {{ cliente.ativo ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button class="action-button" type="button" [disabled]="processando" (click)="editar(cliente)">
+                    Editar
+                  </button>
+                  <button class="action-button delete" type="button" [disabled]="processando" (click)="excluir(cliente)">
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>{{ busca ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado' }}</strong>
+        <p>{{ busca ? 'Tente buscar usando outro termo.' : 'Use o formulário para criar o primeiro registro.' }}</p>
+      </div>
+    }
+  </section>
+</div>

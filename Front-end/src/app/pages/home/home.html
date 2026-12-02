@@ -77,6 +77,36 @@
     </div>
   </a>
 
+  <a class="dashboard-card" routerLink="/locacoes">
+    <span class="card-icon teal" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </span>
+    <div class="card-copy">
+      <span class="card-label">Operações</span>
+      <strong>Locações em aberto</strong>
+      <p>Itens atualmente alugados.</p>
+    </div>
+    <div class="card-value teal-text">
+      <strong>{{ locacoesAbertas() }}</strong>
+      <span aria-hidden="true">→</span>
+    </div>
+  </a>
+
+  <a class="dashboard-card" routerLink="/clientes">
+    <span class="card-icon purple" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5.5 20c.45-4 2.7-6 6.5-6s6.05 2 6.5 6M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></svg>
+    </span>
+    <div class="card-copy">
+      <span class="card-label">Pessoas</span>
+      <strong>Clientes</strong>
+      <p>Titulares e dependentes.</p>
+    </div>
+    <div class="card-value purple-text">
+      <strong>{{ totalClientes() }}</strong>
+      <span aria-hidden="true">→</span>
+    </div>
+  </a>
+
   <a class="dashboard-card" routerLink="/atores">
     <span class="card-icon purple" aria-hidden="true">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25" /><path d="M5.5 20c.45-4 2.7-6 6.5-6s6.05 2 6.5 6" /></svg>

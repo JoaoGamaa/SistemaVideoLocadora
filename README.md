@@ -11,6 +11,8 @@ Aplicação full stack para gerenciar os cadastros básicos de uma videolocadora
 - CRUD completo de classes e valores de diária;
 - CRUD completo de títulos, vinculados a diretor e classe;
 - CRUD completo dos itens físicos do acervo;
+- cadastro de clientes (titulares e dependentes);
+- locação de itens e devolução com cálculo de multa por atraso;
 - busca nas listagens;
 - atualização manual dos dados pela API;
 - validação de campos obrigatórios e nomes duplicados;
@@ -232,3 +234,13 @@ git push origin main
 ```
 
 Confira o nome da branch atual antes do último comando com `git branch --show-current`.
+
+## Locação e devolução
+
+- Apenas clientes ativos (e dependentes cujo titular esteja ativo) podem alugar.
+- O item precisa estar disponível; ao alugar ele fica indisponível e volta a ficar disponível na devolução.
+- Prazo padrão de 3 dias; valor da locação = diária da classe x 3.
+- Multa por atraso = diária da classe x dias de atraso, calculada na devolução.
+- Cliente com devolução em atraso não pode realizar nova locação.
+
+Endpoints: `/api/clientes` (CRUD), `GET/POST /api/locacoes` e `PUT /api/locacoes/{id}/devolucao`.

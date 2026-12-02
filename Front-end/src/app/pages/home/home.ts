@@ -15,6 +15,8 @@ export class Home {
   readonly totalDiretores = signal(0);
   readonly totalTitulos = signal(0);
   readonly totalItens = signal(0);
+  readonly totalClientes = signal(0);
+  readonly locacoesAbertas = signal(0);
   readonly dadosIndisponiveis = signal(false);
 
   constructor(private readonly api: CadastroApiService) {
@@ -25,13 +27,17 @@ export class Home {
         diretores: this.api.listarDiretores(),
         titulos: this.api.listarTitulos(),
         itens: this.api.listarItens(),
+        clientes: this.api.listarClientes(),
+        locacoes: this.api.listarLocacoes(),
       }).subscribe({
-        next: ({ atores, classes, diretores, titulos, itens }) => {
+        next: ({ atores, classes, diretores, titulos, itens, clientes, locacoes }) => {
           this.totalAtores.set(atores.length);
           this.totalClasses.set(classes.length);
           this.totalDiretores.set(diretores.length);
           this.totalTitulos.set(titulos.length);
           this.totalItens.set(itens.length);
+          this.totalClientes.set(clientes.length);
+          this.locacoesAbertas.set(locacoes.filter((l) => l.dataDevolucao === null).length);
           this.dadosIndisponiveis.set(false);
         },
         error: () => this.dadosIndisponiveis.set(true),

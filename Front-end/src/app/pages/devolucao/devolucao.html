@@ -1,0 +1,85 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Operações</p>
+    <h1>Devolução</h1>
+    <p class="subtitle">Registre a devolução dos itens. Atrasos geram multa de uma diária por dia.</p>
+  </div>
+</header>
+
+<section class="card">
+  <div class="card-header list-toolbar">
+    <div>
+      <h2>Locações em aberto</h2>
+      <span class="count-badge">{{ emAberto.length }} registro(s)</span>
+    </div>
+    <div class="list-toolbar-actions">
+      <input class="search-input" type="search" aria-label="Buscar locação" placeholder="Buscar cliente ou item..."
+        [(ngModel)]="busca" />
+      <button class="btn btn-secondary reload-button" type="button" [disabled]="carregando || processando"
+        (click)="recarregar()">
+        {{ carregando ? 'Carregando...' : 'Recarregar' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="form-body">
+    @if (mensagem) {
+      <div class="feedback success" role="status">{{ mensagem }}</div>
+    }
+    @if (erro) {
+      <div class="feedback error" role="alert">{{ erro }}</div>
+    }
+  </div>
+
+  @if (carregando) {
+    <div class="empty-state" role="status">
+      <strong>Carregando locações...</strong>
+      <p>Aguarde enquanto consultamos a API.</p>
+    </div>
+  } @else if (emAberto.length > 0) {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Item</th>
+            <th>Locado em</th>
+            <th>Devolver até</th>
+            <th>Situação</th>
+            <th class="actions">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (locacao of emAberto; track locacao.id) {
+            <tr>
+              <td class="id-cell">#{{ locacao.id }}</td>
+              <td>{{ locacao.cliente.nome }}</td>
+              <td>
+                <strong class="cell-primary">{{ locacao.item.titulo.nome }}</strong>
+                <span class="cell-secondary">{{ locacao.item.numeroSerie }}</span>
+              </td>
+              <td>{{ locacao.dataLocacao | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+              <td>{{ locacao.dataDevolucaoPrevista | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+              <td>
+                <span class="status-badge" [class.available]="!atrasada(locacao)">
+                  {{ atrasada(locacao) ? 'Em atraso' : 'No prazo' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button class="action-button" type="button" [disabled]="processando" (click)="devolver(locacao)">
+                  Devolver
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <strong>{{ busca ? 'Nenhuma locação encontrada' : 'Nenhuma locação em aberto' }}</strong>
+      <p>{{ busca ? 'Tente buscar usando outro termo.' : 'Todos os itens foram devolvidos.' }}</p>
+    </div>
+  }
+</section>

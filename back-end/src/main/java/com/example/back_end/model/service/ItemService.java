@@ -3,6 +3,7 @@ package com.example.back_end.model.service;
 import com.example.back_end.model.domain.Item;
 import com.example.back_end.model.domain.Titulo;
 import com.example.back_end.model.repository.ItemRepository;
+import com.example.back_end.model.repository.LocacaoRepository;
 import com.example.back_end.model.repository.TituloRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -23,10 +24,16 @@ public class ItemService {
 
     private final ItemRepository itemRepository;
     private final TituloRepository tituloRepository;
+    private final LocacaoRepository locacaoRepository;
 
-    public ItemService(ItemRepository itemRepository, TituloRepository tituloRepository) {
+    public ItemService(
+            ItemRepository itemRepository,
+            TituloRepository tituloRepository,
+            LocacaoRepository locacaoRepository
+    ) {
         this.itemRepository = itemRepository;
         this.tituloRepository = tituloRepository;
+        this.locacaoRepository = locacaoRepository;
     }
 
     public Item cadastrar(Item dadosItem) {
@@ -68,6 +75,9 @@ public class ItemService {
 
     public void excluir(Long id) {
         Item itemExistente = buscarPorId(id);
+        if (locacaoRepository.existsByItemId(id)) {
+            throw new IllegalArgumentException("Não é possível excluir um item com locações registradas");
+        }
         itemRepository.delete(itemExistente);
     }
 

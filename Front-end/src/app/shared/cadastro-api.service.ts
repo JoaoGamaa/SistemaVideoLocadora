@@ -38,7 +38,29 @@ export interface ItemRegistro {
   titulo: TituloRegistro;
 }
 
-type Recurso = 'atores' | 'diretores' | 'classes' | 'titulos' | 'itens';
+export type TipoCliente = 'TITULAR' | 'DEPENDENTE';
+
+export interface ClienteRegistro {
+  id: number;
+  nome: string;
+  telefone: string | null;
+  tipo: TipoCliente;
+  titular: ClienteRegistro | null;
+  ativo: boolean;
+}
+
+export interface LocacaoRegistro {
+  id: number;
+  cliente: ClienteRegistro;
+  item: ItemRegistro;
+  dataLocacao: string;
+  dataDevolucaoPrevista: string;
+  dataDevolucao: string | null;
+  valorLocacao: number;
+  multa: number;
+}
+
+type Recurso = 'atores' | 'diretores' | 'classes' | 'titulos' | 'itens' | 'clientes' | 'locacoes';
 
 @Injectable({ providedIn: 'root' })
 export class CadastroApiService {
@@ -177,6 +199,62 @@ export class CadastroApiService {
 
   excluirItem(id: number): Observable<void> {
     return this.excluir('itens', id);
+  }
+
+  listarClientes(): Observable<ClienteRegistro[]> {
+    return this.listar<ClienteRegistro>('clientes');
+  }
+
+  cadastrarCliente(
+    nome: string,
+    telefone: string,
+    tipo: TipoCliente,
+    ativo: boolean,
+    titularId: number | null,
+  ): Observable<ClienteRegistro> {
+    return this.cadastrar<ClienteRegistro>('clientes', {
+      nome,
+      telefone,
+      tipo,
+      ativo,
+      titular: titularId === null ? null : { id: titularId },
+    });
+  }
+
+  atualizarCliente(
+    id: number,
+    nome: string,
+    telefone: string,
+    tipo: TipoCliente,
+    ativo: boolean,
+    titularId: number | null,
+  ): Observable<ClienteRegistro> {
+    return this.atualizar<ClienteRegistro>('clientes', id, {
+      nome,
+      telefone,
+      tipo,
+      ativo,
+      titular: titularId === null ? null : { id: titularId },
+    });
+  }
+
+  excluirCliente(id: number): Observable<void> {
+    return this.excluir('clientes', id);
+  }
+
+  listarLocacoes(): Observable<LocacaoRegistro[]> {
+    return this.listar<LocacaoRegistro>('locacoes');
+  }
+
+  locarItem(clienteId: number, itemId: number): Observable<LocacaoRegistro> {
+    return this.cadastrar<LocacaoRegistro>('locacoes', {
+      cliente: { id: clienteId },
+      item: { id: itemId },
+    });
+  }
+
+  devolverLocacao(id: number): Observable<LocacaoRegistro> {
+    return this.http.put<LocacaoRegistro>(`${this.apiUrl}/locacoes/${id}/devolucao`, {});
   }
 
   private listar<T>(recurso: Recurso): Observable<T[]> {
