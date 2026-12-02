@@ -1,5 +1,6 @@
 package com.example.back_end.model.domain;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -48,6 +49,7 @@ public class Item {
     @Schema(description = "Título ao qual este exemplar pertence")
     private Titulo titulo;
 
+    @JsonCreator
     public Item() {
     }
 

@@ -1,5 +1,6 @@
 package com.example.back_end.model.domain;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,6 +44,7 @@ public class Cliente {
     @Schema(description = "Indica se o cliente está habilitado a locar", example = "true")
     private boolean ativo = true;
 
+    @JsonCreator
     public Cliente() {
     }
 
